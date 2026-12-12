@@ -114,3 +114,10 @@ a stored field, or the ad being removed.
 
 The page only works at `https://singaseong.uk` or `https://www.singaseong.uk`, because the Worker allows only those origins.
 Opened anywhere else, it shows a note saying so.
+
+## Changing the scripts or styles
+
+Browsers keep `chat.js`, `visits.js`, `ads.js` and `chat.css` for up to 4 hours, but the page itself for only 10 minutes.
+So whenever you change one of those files, also change the `?v=` number after it in `index.html`
+(and after `chat.css` in `privacy.html`), for example `chat.js?v=20261213` → `chat.js?v=20261214`.
+Without that, visitors can keep running the old file for hours after the change.
