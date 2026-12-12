@@ -1,26 +1,3 @@
-/*
- * Chat with singaseong: the browser side of the chat.
- *
- * The conversation logic is a text-only port of singaseongj/pi5brain (companion/core.py):
- *   - Persona: pi5brain builds its system prompt on the backend, next to the API key. Here the
- *     Cloudflare Worker does the same, so the page cannot change it. The page opens with the
- *     persona's greeting as the first assistant turn of the conversation.
- *   - Bounded context: like pi5brain's deque(maxlen=...) history, only recent turns are kept in
- *     this tab's memory, and only the last 8 are sent with each message.
- *   - plain(): replies are shown as plain text, without Markdown emphasis, headings or link targets.
- *   - One request at a time (pi5brain's asyncio.Lock), and a short pause after a failed request
- *     (pi5brain's failure cooldown), so repeated taps don't use up the daily limit.
- *   - Short comments: pi5brain's "comment" action, on a button. Its recent comments are in the context the
- *     AI sees, so it can avoid repeating them.
- *   - redact(): pi5brain replaces secrets before text leaves the app. Here a phone number, email address or
- *     ID number is replaced with a placeholder before the message is sent, so it never leaves the browser.
- *     The message is still sent, so the Worker's crisis check always runs.
- *   - Only exchanges the AI actually answered stay in the context. A message that was blocked, met the
- *     crisis check or failed is left out, because the Worker checks only the newest message.
- *
- * Privacy: nothing is stored. No localStorage, sessionStorage, IndexedDB or cookies. The conversation
- * exists only in this page's memory and is gone when the page is refreshed, closed or left.
- */
 (() => {
     'use strict';
 
