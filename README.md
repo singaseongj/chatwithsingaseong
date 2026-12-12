@@ -10,6 +10,8 @@ singaseong.uk custom domain of `singaseongj.github.io`).
 | `chat.css` | Styles that match the home page (purple gradient, rounded cards). Mobile first, and no web fonts. |
 | `chat.js` | Sends the last 8 messages to the Worker, then shows the reply, the crisis help card or a notice. |
 | `ads.js` | Asks AdSense for non-personalized ads only, then fills the banner. |
+| `visits.js` | Counts the visit and shows "오늘 방문 N · 전체 N" just above the ad. |
+| `visits-worker/` | Source of the `singaseong-visits` Cloudflare Worker (`worker.js`) and its D1 table (`schema.sql`). |
 
 ## How it works
 
@@ -36,7 +38,8 @@ because the Worker checks only the newest message.
 ## Rules for students
 
 - The notice at the top says this is an AI version of the teacher, not the real teacher, and that chats aren't read or saved.
-- The page's own code stores nothing: no localStorage, sessionStorage, IndexedDB or cookies, and no analytics.
+- The page's own code stores nothing: no localStorage, sessionStorage, IndexedDB or cookies. The only tracking is
+  an anonymous visit count (see below).
   The chat exists only in memory and is cleared on refresh, when the student leaves, or with **새 대화 · New chat**.
 - Each message is limited to 500 characters. After the daily limit, the message box stays usable, so crisis words
   (which use no quota) still get the help card.
@@ -57,6 +60,22 @@ above the message box, so the ad stays out of view while a student is chatting.
 - In AdSense, consider blocking sensitive ad categories (**Brand safety → Content → Blocking controls**)
   and adding `singaseong.uk/chatwithsingaseong` to the Auto ads page exclusions.
 
+## Visitor count
+
+Just above the ad, the page shows today's and the total number of visits. Each page load sends one
+`POST https://singaseong-visits.seongj1589.workers.dev/hit?page=chat` with no body and no cookies.
+
+The `singaseong-visits` Worker stores only numbers in the D1 database `singaseong-visits`: one row per
+page and Seoul date, plus a `total` row. Nothing about the visitor (IP address, cookie or user agent) is stored.
+"Today" resets at midnight in Korea. It counts only for `https://singaseong.uk` and `https://www.singaseong.uk`,
+and only the page name `chat`. Add names to `PAGES` in `visits-worker/worker.js` to count other pages.
+It uses D1 rather than KV because the free plan's 1,000 KV writes a day are shared with the chat Worker's rate limit.
+
+- Read the numbers without counting: `curl "https://singaseong-visits.seongj1589.workers.dev/count?page=chat"`
+- Redeploy after editing `visits-worker/worker.js`: paste it into the Worker in the Cloudflare dashboard
+  (binding `DB` → D1 `singaseong-visits`), or use `wrangler deploy` with a `d1_databases` binding named `DB`.
+- If the counter is down, the line simply stays hidden. The chat keeps working.
+
 ## Testing on the live site
 
 1. Turn on GitHub Pages for this repository: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**.
@@ -69,7 +88,8 @@ above the message box, so the ad stays out of view while a student is chatting.
    - In a new private (incognito) window, open the chat page directly, without visiting other singaseong.uk pages,
      and chat for a while. DevTools → Application → Local storage, Session storage and IndexedDB stay empty.
      Other pages on singaseong.uk share storage with this one, and any cookies come from Google's ad.
-   - Scrolling to the very bottom shows the **광고 · Advertisement** banner below the message box.
+   - Scrolling to the very bottom shows the visitor count, then the **광고 · Advertisement** banner below it.
+     Reloading the page adds 1 to both numbers.
    - In DevTools → Network, chat requests go only to the Worker. Google's ad requests never include chat text.
    - With DevTools → Network set to **Offline**, sending shows a kind message and a **다시 보내기 · Retry** button.
 

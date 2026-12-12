@@ -6,6 +6,7 @@
     --primary: #5b21b6;
     --secondary: #7c3aed;
     --gradient: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+    --gradient-strong: linear-gradient(135deg, #6d28d9 0%, #7c3aed 100%); /* behind white text: AA contrast */
     --bg: #ffffff;
     --bg-soft: #f8fafc;
     --line: #e2e8f0;
@@ -71,9 +72,9 @@ button { font: inherit; }
     display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0.75rem;
 }
 .home-link {
-    text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap;
+    text-decoration: none; font-weight: 600; font-size: 0.9rem; white-space: nowrap; text-align: center; line-height: 1.2;
 }
-.home-link .en { display: none; }
+.home-link .en, .ghost-btn .en { display: block; font-size: 0.62rem; line-height: 1.1; }
 .brand { min-width: 0; text-align: center; }
 .brand h1 {
     font-size: 1.15rem; font-weight: 800; line-height: 1.25;
@@ -88,10 +89,9 @@ button { font: inherit; }
 }
 .ghost-btn {
     border: 1px solid var(--line); background: #fff; color: var(--primary);
-    border-radius: 999px; padding: 0.35rem 0.75rem; font-size: 0.82rem; font-weight: 600;
+    border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.82rem; font-weight: 600; line-height: 1.2;
     cursor: pointer; white-space: nowrap;
 }
-.ghost-btn .en { display: none; }
 .ghost-btn:hover { border-color: var(--secondary); }
 
 /* ---------- Main ---------- */
@@ -135,13 +135,13 @@ button { font: inherit; }
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 .msg-user .bubble {
-    background: var(--gradient); color: #fff; border-top-right-radius: 4px;
+    background: var(--gradient-strong); color: #fff; border-top-right-radius: 4px;
     box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
 }
 
 .msg-state { font-size: 0.75rem; color: var(--text-soft); margin: 0.2rem 0.4rem 0; text-align: right; }
 .msg-failed .bubble { background: #ede9fe; color: var(--text); box-shadow: none; }
-.msg-held .bubble { opacity: 0.75; }
+.msg-held .bubble { box-shadow: none; } /* no fading: the text must keep its contrast */
 
 .retry-btn {
     margin-top: 0.3rem; border: 1px solid var(--secondary); background: #fff; color: var(--primary);
@@ -215,11 +215,11 @@ button { font: inherit; }
 .send-btn {
     flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
     min-width: 4.5rem; min-height: 2.9rem; padding: 0.3rem 0.9rem;
-    border: none; border-radius: 999px; background: var(--gradient); color: #fff;
+    border: none; border-radius: 999px; background: var(--gradient-strong); color: #fff;
     font-weight: 700; line-height: 1.15; cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.send-btn .en { color: rgba(255, 255, 255, 0.85); font-size: 0.7rem; }
+.send-btn .en { color: #fff; font-size: 0.72rem; }
 .send-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35); }
 .send-btn:disabled { background: #c4b5fd; cursor: not-allowed; }
 
@@ -230,9 +230,9 @@ button { font: inherit; }
     border: 1px solid #ddd6fe; background: #f5f3ff; color: var(--primary);
     border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.82rem; font-weight: 600; cursor: pointer;
 }
-.chip-btn .en { color: #7c6fb0; font-size: 0.75rem; }
-.chip-btn:hover:not(:disabled) { border-color: var(--secondary); }
-.chip-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.chip-btn .en { color: #6d28d9; font-size: 0.75rem; }
+.chip-btn:hover:not([aria-disabled="true"]) { border-color: var(--secondary); }
+.chip-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .char-count { font-size: 0.78rem; color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .char-count.near { color: #b45309; font-weight: 600; }
 
@@ -243,6 +243,12 @@ button { font: inherit; }
 .help-line a { font-weight: 700; color: var(--care-text); }
 
 .noscript { text-align: center; padding: 1rem; }
+
+/* ---------- Visitor count, just above the bottom ad ---------- */
+.visit-count {
+    max-width: var(--max); margin: 0.9rem auto 0; padding: 0 1rem; text-align: center;
+    font-size: 0.75rem; color: var(--text-soft); font-variant-numeric: tabular-nums; white-space: pre-wrap;
+}
 
 /* ---------- Bottom banner ad (below the message box, not sticky) ---------- */
 .ad-slot { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0.75rem 0 1.25rem; text-align: center; }
@@ -256,8 +262,18 @@ button { font: inherit; }
 .ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
 
 /* ---------- Larger screens ---------- */
+/* C. Narrow phones: a compact header so the conversation keeps room between the header and the message box. */
+@media (max-width: 420px) {
+    .topbar-inner { gap: 0.5rem; padding: 0.45rem 0.75rem; }
+    .brand h1 { font-size: 1rem; }
+    .sub-text { display: none; }
+    .badge { white-space: normal; font-size: 0.66rem; }
+    .composer-inner { padding: 0.5rem 0.75rem 0.4rem; }
+    .page { padding-left: 0.75rem; padding-right: 0.75rem; }
+}
+
 @media (min-width: 640px) {
-    .home-link .en, .ghost-btn .en { display: inline; }
+    .home-link .en, .ghost-btn .en { display: inline; font-size: inherit; line-height: inherit; }
     .brand h1 { font-size: 1.4rem; }
     .msg { max-width: 78%; }
     .page { padding-top: 1.5rem; }

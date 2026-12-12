@@ -18,12 +18,12 @@
 <body>
     <header class="topbar">
         <div class="topbar-inner">
-            <a class="home-link" href="https://singaseong.uk/">← 홈 <span class="en">Home</span></a>
+            <a class="home-link" href="https://singaseong.uk/">← 홈 <span class="en" lang="en">Home</span></a>
             <div class="brand">
                 <h1>Chat with singaseong</h1>
-                <p class="brand-sub">AI 쌤과 대화하기 <span class="badge">AI · 진짜 선생님 아님 / Not the real teacher</span></p>
+                <p class="brand-sub"><span class="sub-text">AI 쌤과 대화하기 </span><span class="badge">AI · 진짜 선생님 아님 / Not the real teacher</span></p>
             </div>
-            <button type="button" id="new-chat" class="ghost-btn">새 대화 <span class="en">New chat</span></button>
+            <button type="button" id="new-chat" class="ghost-btn">새 대화 <span class="en" lang="en">New chat</span></button>
         </div>
     </header>
 
@@ -50,9 +50,9 @@
             </ul>
             <details>
                 <summary>자세히 보기 <span class="en">More details</span></summary>
-                <p>메시지는 답장을 만들기 위해서만 AI 서비스(OpenAI)로 보내지고, 보내기 전과 후에 안전 검사를 거쳐요. OpenAI는 안전 점검을 위해 메시지를 일정 기간(보통 최대 30일) 보관할 수 있어요. 최근 메시지 몇 개만 함께 보내서 대화의 흐름을 이어 가요. 이 페이지는 대화를 기기에 남기지 않고, 방문 통계도 쓰지 않아요.</p>
+                <p>메시지는 답장을 만들기 위해서만 AI 서비스(OpenAI)로 보내지고, 보내기 전과 후에 안전 검사를 거쳐요. OpenAI는 안전 점검을 위해 메시지를 일정 기간(보통 최대 30일) 보관할 수 있어요. 최근 메시지 몇 개만 함께 보내서 대화의 흐름을 이어 가요. 이 페이지는 대화를 기기에 남기지 않아요. 방문 수(오늘·전체)는 숫자로만 세고, 누가 방문했는지는 저장하지 않아요.</p>
                 <p>페이지 맨 아래에는 Google 광고가 나와요. 개인 맞춤이 아닌 광고만 요청하지만, Google이 광고를 위해 쿠키를 쓸 수 있어요. 대화 내용은 광고 쪽으로 보내지 않아요.</p>
-                <p class="en" lang="en">Your messages go to an AI service (OpenAI) only to write a reply, with a safety check before and after. OpenAI may keep messages for a limited time (usually up to 30 days) for safety checks. Only the last few messages are sent, so the AI can follow the conversation. This page keeps nothing on your device and uses no visit tracking.</p>
+                <p class="en" lang="en">Your messages go to an AI service (OpenAI) only to write a reply, with a safety check before and after. OpenAI may keep messages for a limited time (usually up to 30 days) for safety checks. Only the last few messages are sent, so the AI can follow the conversation. This page keeps nothing on your device. Visits are counted as numbers only (today and total); nothing about who visited is saved.</p>
                 <p class="en" lang="en">A Google ad is shown at the very bottom of the page. Only non-personalized ads are requested, but Google may use cookies for ads. Your chat is never sent to the ad service.</p>
             </details>
         </section>
@@ -67,7 +67,7 @@
                 <label for="message-input" class="sr-only">메시지 · Message</label>
                 <textarea id="message-input" rows="1" maxlength="500" autocomplete="off" enterkeyhint="send"
                     aria-describedby="char-count composer-hint"
-                    placeholder="메시지 입력 · Type here"></textarea>
+                    placeholder="메시지 · Message"></textarea>
                 <button type="submit" id="send-btn" class="send-btn">
                     <span class="send-label">보내기</span><span class="en">Send</span>
                 </button>
@@ -77,7 +77,7 @@
                 <span id="char-count" class="char-count">0 / 500</span>
             </div>
             <p id="composer-hint" class="hint" aria-live="polite"></p>
-            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <p id="status" class="status"></p>
             <p class="help-line">
                 힘들 땐 <span class="en">Need help?</span>
                 <a href="tel:109">109</a> 자살예방 ·
@@ -86,6 +86,10 @@
             </p>
         </div>
     </footer>
+
+    <!-- Visitor count (today and total), counted by the singaseong-visits Worker. Hidden until it loads. -->
+    <p id="visit-count" class="visit-count" hidden></p>
+    <script src="visits.js" defer nonce="oFAYFvujqpaExOg3rKyVkxjc"></script>
 
     <!-- Bottom banner ad: the same AdSense display unit as the rest of singaseong.uk. It sits below the
          message box, out of the way of the chat, and ads.js asks for non-personalized ads only. -->

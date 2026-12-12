@@ -209,8 +209,13 @@
                 h('span', { class: 'en', lang: 'en' }, 'Please talk to a trusted teacher or parent right away.')),
             h('p', null, '이 챗봇은 AI라서 직접 도와줄 수 없어요.',
                 h('span', { class: 'en', lang: 'en' }, 'This chatbot is an AI and can\'t get help for you.')));
+        card.tabIndex = -1;
         list.append(card);
-        reveal(card); // a card taller than the screen is shown from its top, where the phone numbers are
+        // Close the phone keyboard so the help numbers aren't hidden behind it, then show the card from its top
+        // (where the numbers are) and move focus there, so screen readers start at the help too.
+        if (document.activeElement === input) input.blur();
+        reveal(card);
+        card.focus({ preventScroll: true });
         return card;
     }
 
@@ -219,6 +224,7 @@
         const retry = h('button', { type: 'button', class: 'retry-btn' }, TEXT.retry);
         retry.addEventListener('click', () => {
             if (!canSend()) return;
+            input.focus({ preventScroll: true }); // the button is about to disappear; keep focus somewhere useful
             node.remove();
             send(entry);
         });
@@ -236,7 +242,8 @@
             status.textContent = TEXT.offlineStatus;
         } else if (state.remaining !== null) {
             const n = state.remaining;
-            status.textContent = `오늘 남은 메시지 ${n}개 (이 네트워크 전체 기준) · ${n} messages left today on this network`;
+            status.textContent = `오늘 남은 메시지 ${n}개 · ${n} ${n === 1 ? 'message' : 'messages'} left today`;
+            status.title = '같은 네트워크(학교 와이파이 등)를 쓰는 사람 모두가 함께 써요. · Shared by everyone on the same network.';
         } else {
             status.textContent = '';
         }
@@ -254,7 +261,7 @@
 
     function autoGrow() {
         input.style.height = 'auto';
-        input.style.height = (input.scrollHeight + 4) + 'px';
+        if (input.value) input.style.height = (input.scrollHeight + 4) + 'px';
     }
 
     // After the daily limit the message box stays usable: the Worker still answers crisis words
@@ -266,10 +273,10 @@
     function refreshControls() {
         const ready = canSend();
         sendBtn.disabled = !ready || input.value.trim().length === 0;
-        commentBtn.disabled = !ready || state.limitReached;
+        // aria-disabled (not disabled) keeps keyboard focus on the button while a reply is on its way.
+        commentBtn.setAttribute('aria-disabled', String(!ready || state.limitReached));
         newChatBtn.disabled = state.busy;
         for (const button of list.querySelectorAll('.retry-btn')) button.disabled = !ready;
-        list.setAttribute('aria-busy', state.busy ? 'true' : 'false');
     }
 
     function pauseAfterError() {
@@ -317,7 +324,9 @@
 
     function reachLimit(message) {
         state.limitReached = true;
-        addNote(typeof message === 'string' && message.trim() ? message.trim() : TEXT.limit, 'limit');
+        const text = typeof message === 'string' ? message.trim() : '';
+        // Some Worker limit messages are Korean only; always add the English line.
+        addNote(!text ? TEXT.limit : /[a-z]/i.test(text) ? text : text + '\nThat\'s all for today. See you tomorrow!', 'limit');
     }
 
     function handle(result, turn, entry, node) {
@@ -445,6 +454,8 @@
 
         form.addEventListener('submit', (event) => {
             event.preventDefault();
+            // Tapping Send would leave focus on a button that is about to be disabled; keep the message box focused.
+            if (document.activeElement === sendBtn) input.focus({ preventScroll: true });
             submitFromInput();
         });
 
@@ -464,7 +475,7 @@
         });
 
         commentBtn.addEventListener('click', () => {
-            if (state.limitReached) return;
+            if (state.limitReached || !canSend()) return;
             send({ content: COMMENT_PROMPT, display: COMMENT_LABEL, comment: true });
         });
 
