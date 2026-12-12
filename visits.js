@@ -3,7 +3,7 @@
 // Nothing about the visitor is sent: no cookies (credentials: 'omit'), no ID, no chat text.
 (() => {
     'use strict';
-    const COUNTER = 'https://singaseong-visits.seongj1589.workers.dev/hit?page=chat';
+    const COUNTER = '/chatwithsingaseong/api/visits/hit?page=chat';   // the counter Worker, on this site
     const box = document.getElementById('visit-count');
     if (!box || !window.fetch) return;
     const format = (n) => Number(n).toLocaleString('ko-KR');

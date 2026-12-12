@@ -2,7 +2,7 @@
     'use strict';
 
     const CONFIG = Object.freeze({
-        endpoint: 'https://singaseong-chat.seongj1589.workers.dev/chat',
+        endpoint: '/chatwithsingaseong/api/chat',   // the chat Worker, served on this site by a Workers route
         allowedOrigins: ['https://singaseong.uk', 'https://www.singaseong.uk'],
         maxChars: 500,          // the Worker refuses a longer message
         sendCount: 8,           // recent messages sent with each request (the Worker keeps 8 too)
