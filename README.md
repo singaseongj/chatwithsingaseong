@@ -38,8 +38,10 @@ because the Worker checks only the newest message.
 
 The AI introduces itself as **신가성** (AI singaseong). The Worker's system prompt doesn't contain the
 teacher's real name. Its rule 10 says the AI never says, guesses or confirms the teacher's real name, any real
-school name, city, classes or contact details, even when a student types them first. It may share the hobbies
-and interests listed in `MY_HOBBIES_AND_INTERESTS` in the Worker.
+school name, city, classes or contact details, even when a student types them first. Otherwise it talks like the
+teacher, in the first person. It shares the interests, talents and advice in the Worker's editable lists
+(`MY_HOBBIES_AND_INTERESTS`, `MY_TALENTS`, `MY_ADVICE`, `MY_STYLE_SAMPLES`) as its own. If asked whether it's the
+real teacher, it says honestly that it's the AI version.
 
 ## Rules for students
 

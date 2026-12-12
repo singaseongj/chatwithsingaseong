@@ -39,9 +39,9 @@
     const NAME_ME = '나 · Me';
 
     const GREETING =
-        '안녕하세요! 저는 AI 신가성이에요. 진짜 선생님이 아니라, 선생님을 본떠 만든 AI예요. 🙂\n' +
-        '영어 문법, 단어, 글쓰기 피드백, 말하기 연습, 공부 습관까지 편하게 물어보세요. 이름 같은 개인정보는 쓰지 않아도 돼요!\n' +
-        "Hi! I'm AI 신가성 (singaseong), an AI version of the teacher. Ask me about English grammar, vocabulary, writing, speaking or study habits.";
+        '안녕하세요! 저는 AI 신가성이에요. 진짜 신가성 쌤을 본떠 만든 AI라서, 쌤처럼 이야기하고 쌤이 좋아하는 것도 알고 있어요. 🙂\n' +
+        '영어 문법, 단어, 글쓰기 피드백, 말하기 연습, 공부 습관은 물론이고, 제가 좋아하는 앱·게임 만들기나 AI 이야기도 환영이에요. 이름 같은 개인정보는 쓰지 않아도 돼요!\n' +
+        "Hi! I'm AI 신가성 (singaseong), the AI version of the teacher. Ask me about English, study habits, or the apps, games and AI projects I love making.";
 
     // pi5brain's "comment" action, adapted for students. Sent on its own: earlier comments are already in the
     // context as assistant turns. (Quoting them here would put AI text through the Worker's crisis check.)
