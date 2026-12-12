@@ -6,9 +6,10 @@ singaseong.uk custom domain of `singaseongj.github.io`).
 
 | File | What it does |
 | --- | --- |
-| `index.html` | Page markup: header, notice, message list, message box, send button. Its Content-Security-Policy lets only this site's files run and lets the page talk only to the chat Worker. |
+| `index.html` | Page markup: header, notice, message list, message box, send button, and the bottom banner ad. A nonce-based Content-Security-Policy lets only this page's scripts and Google's ad script run. |
 | `chat.css` | Styles that match the home page (purple gradient, rounded cards). Mobile first, and no web fonts. |
 | `chat.js` | Sends the last 8 messages to the Worker, then shows the reply, the crisis help card or a notice. |
+| `ads.js` | Asks AdSense for non-personalized ads only, then fills the banner. |
 
 ## How it works
 
@@ -35,10 +36,25 @@ because the Worker checks only the newest message.
 ## Rules for students
 
 - The notice at the top says this is an AI version of the teacher, not the real teacher, and that chats aren't read or saved.
-- Nothing is stored: no localStorage, sessionStorage, IndexedDB or cookies, and no analytics or ads on this page.
+- The page's own code stores nothing: no localStorage, sessionStorage, IndexedDB or cookies, and no analytics.
   The chat exists only in memory and is cleared on refresh, when the student leaves, or with **새 대화 · New chat**.
 - Each message is limited to 500 characters.
 - A `crisis` answer shows help numbers (109, 1388, 112) and tells the student to talk to a trusted teacher or parent, instead of an AI reply.
+
+## Bottom banner ad
+
+One AdSense banner sits below the message box at the very bottom of the page. It uses the site's existing
+display unit (`ca-pub-3360521146359419`, slot `9379245032`) at fixed banner sizes: 320×100 on phones,
+468×60 on tablets and 728×90 on desktop. It is not sticky, so it never covers the chat. Replies scroll to just
+above the message box, so the ad stays out of view while a student is chatting.
+
+- `ads.js` sets `requestNonPersonalizedAds = 1` before Google's script loads, because students use this page.
+- `adsbygoogle.js` is loaded without `?client=`, so AdSense Auto ads can't add in-page, anchor or
+  full-screen ads here. Only this one banner is shown.
+- Google's ad script may set its own cookies (for example `__gads`), and the notice says so.
+  The chat text is never passed to the ad script.
+- In AdSense, consider blocking sensitive ad categories (**Brand safety → Content → Blocking controls**)
+  and adding `singaseong.uk/chatwithsingaseong` to the Auto ads page exclusions.
 
 ## Testing on the live site
 
@@ -49,8 +65,10 @@ because the Worker checks only the newest message.
    - The send button is disabled while waiting.
    - A message with a crisis word (for example `자해`) shows the help card and no AI reply. Crisis words don't use the daily limit.
    - A phone number such as `010-1234-5678` is held back before sending.
-   - In DevTools → Application, Local storage, Session storage, IndexedDB and Cookies are empty for this page.
-   - In DevTools → Network, the only requests go to `singaseong.uk` and the Worker.
+   - In DevTools → Application, Local storage, Session storage and IndexedDB stay empty while you chat.
+     (Cookies, if any, are Google's ad cookies.)
+   - Scrolling to the very bottom shows the **광고 · Advertisement** banner below the message box.
+   - In DevTools → Network, chat requests go only to the Worker. Google's ad requests never include chat text.
    - With DevTools → Network set to **Offline**, sending shows a kind message and a **다시 보내기 · Retry** button.
 
 The page only works at `https://singaseong.uk` or `https://www.singaseong.uk`, because the Worker allows only those origins.

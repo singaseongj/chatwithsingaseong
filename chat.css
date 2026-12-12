@@ -174,7 +174,6 @@ button { font: inherit; }
 
 /* Crisis help card */
 .care {
-    scroll-margin-top: 8.5rem; scroll-margin-bottom: 11rem;
     align-self: stretch; background: var(--care-bg); border: 2px solid var(--care-line);
     border-radius: var(--radius); padding: 1rem; color: var(--text);
 }
@@ -245,6 +244,17 @@ button { font: inherit; }
 
 .noscript { text-align: center; padding: 1rem; }
 
+/* ---------- Bottom banner ad (below the message box, not sticky) ---------- */
+.ad-slot { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0.75rem 0 1.25rem; text-align: center; }
+.ad-label { font-size: 0.7rem; color: var(--text-soft); margin-bottom: 0.25rem; }
+/* A banner, not a big box: AdSense's exact sizes for a responsive unit, by screen width. */
+.ad-banner { display: inline-block; width: 320px; height: 100px; }
+@media (min-width: 500px) { .ad-banner { width: 468px; height: 60px; } }
+@media (min-width: 800px) { .ad-banner { width: 728px; height: 90px; } }
+/* Hide the space and label when Google has no ad to show. */
+.ad-slot ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
+.ad-slot:has(ins.adsbygoogle[data-ad-status="unfilled"]) { display: none; }
+
 /* ---------- Larger screens ---------- */
 @media (min-width: 640px) {
     .home-link .en, .ghost-btn .en { display: inline; }
@@ -253,7 +263,6 @@ button { font: inherit; }
     .page { padding-top: 1.5rem; }
     .notice { font-size: 0.9rem; line-height: 1.55; padding: 0.9rem 1rem; }
     .notice li .en { font-size: 0.82rem; }
-    .care { scroll-margin-top: 5.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

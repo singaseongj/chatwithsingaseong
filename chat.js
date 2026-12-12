@@ -10,9 +10,11 @@
  *   - plain(): replies are shown as plain text, without Markdown emphasis, headings or link targets.
  *   - One request at a time (pi5brain's asyncio.Lock), and a short pause after a failed request
  *     (pi5brain's failure cooldown), so repeated taps don't use up the daily limit.
- *   - Short comments: pi5brain's "comment" action, on a button, told to avoid its recent remarks.
- *   - redact(): pi5brain scrubs secrets before text leaves the app. Here a message that looks like it
- *     holds a phone number, email address or ID number is held back, and the student is asked to remove it.
+ *   - Short comments: pi5brain's "comment" action, on a button. Its recent comments are in the context the
+ *     AI sees, so it can avoid repeating them.
+ *   - redact(): pi5brain replaces secrets before text leaves the app. Here a phone number, email address or
+ *     ID number is replaced with a placeholder before the message is sent, so it never leaves the browser.
+ *     The message is still sent, so the Worker's crisis check always runs.
  *   - Only exchanges the AI actually answered stay in the context. A message that was blocked, met the
  *     crisis check or failed is left out, because the Worker checks only the newest message.
  *
@@ -30,7 +32,6 @@
         keepCount: 24,          // pi5brain MAX_HISTORY_MESSAGES: turns kept in this tab's memory
         timeoutMs: 45000,
         pauseAfterErrorMs: 3000,
-        recentComments: 8,      // pi5brain: recent_proactive = deque(maxlen=8)
         nearLimit: 450,
     });
 
@@ -42,7 +43,8 @@
         '영어 문법, 단어, 글쓰기 피드백, 말하기 연습, 공부 습관까지 편하게 물어보세요. 이름 같은 개인정보는 쓰지 않아도 돼요!\n' +
         "Hi! I'm AI singaseong, an AI version of the teacher. Ask me about English grammar, vocabulary, writing, speaking or study habits.";
 
-    // pi5brain's "comment" action, adapted for students. Must stay under maxChars with the recent list.
+    // pi5brain's "comment" action, adapted for students. Sent on its own: earlier comments are already in the
+    // context as assistant turns. (Quoting them here would put AI text through the Worker's crisis check.)
     const COMMENT_PROMPT =
         'Offer one short light joke, fun English word fact, or original encouraging study thought ' +
         'for a high school student, under 25 words. Avoid repeating recent comments. ' +
@@ -61,17 +63,32 @@
         retry: '다시 보내기 · Retry',
         thinking: '생각 중… · Thinking…',
         tooLong: '500자까지 쓸 수 있어요. · Up to 500 characters.',
+        redacted: (ko, en) => `개인정보(${ko})는 [ ]로 가려서 보냈어요. 여기에는 쓰지 말아 주세요. · ` +
+            `Your ${en} was hidden before sending. Please don't share personal details here.`,
         wrongSite: '이 페이지는 singaseong.uk 주소에서 열어야 대화할 수 있어요.\nOpen this page at https://singaseong.uk to chat.',
         offlineStatus: '오프라인이에요. 연결되면 다시 보낼 수 있어요. · You\'re offline.',
         confirmClear: '지금 대화를 지우고 새로 시작할까요?\nClear this chat and start over?',
     };
 
-    // pi5brain redact(): here, personal details a student should not send.
+    // pi5brain redact(): personal details are replaced before the text leaves the browser.
+    // Each pattern keeps what came before the match in group 1, so only the detail itself is replaced.
     const PERSONAL = [
-        { re: /(?:^|\D)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/, ko: '전화번호', en: 'a phone number' },
-        { re: /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/, ko: '이메일 주소', en: 'an email address' },
-        { re: /(?:^|\D)\d{6}[-\s]?[1-8]\d{6}(?!\d)/, ko: '주민등록번호', en: 'an ID number' },
+        { re: /(^|\D)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)/g, label: '[전화번호]', ko: '전화번호', en: 'phone number' },
+        { re: /(^|[^\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, label: '[이메일]', ko: '이메일 주소', en: 'email address' },
+        { re: /(^|\D)\d{6}[-\s]?[1-8]\d{6}(?!\d)/g, label: '[주민등록번호]', ko: '주민등록번호', en: 'ID number' },
     ];
+
+    function redact(text) {
+        const found = [];
+        let out = text;
+        for (const item of PERSONAL) {
+            out = out.replace(item.re, (match, before) => {
+                if (!found.includes(item)) found.push(item);
+                return before + item.label;
+            });
+        }
+        return { text: out, found };
+    }
 
     // pi5brain plain(): drop Markdown emphasis, headings and link targets.
     const LINK = /\[([^\]\n]{1,200})\]\((?:https?:\/\/|www\.)[^)\s]{1,800}\)/g;
@@ -79,14 +96,14 @@
         return String(text)
             .replace(LINK, '$1')
             .replace(/\*\*([^*\n]+)\*\*/g, '$1')
-            .replace(/__([^_\n]+)__/g, '$1')
+            // Only real __emphasis__ (text right against the underscores), so blanks like "She __ (go)" survive.
+            .replace(/__(?=[^_\s])([^_\n]*[^_\s])__/g, '$1')
             .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '')
             .trim();
     }
 
     const state = {
         history: [],            // { role, content } turns, in memory only
-        recentComments: [],
         busy: false,
         limitReached: false,
         pausedUntil: 0,
@@ -94,7 +111,7 @@
     };
 
     const $ = (id) => document.getElementById(id);
-    let list, form, input, sendBtn, commentBtn, newChatBtn, counter, hint, status;
+    let list, form, input, sendBtn, commentBtn, newChatBtn, counter, hint, status, topbar, composerArea;
 
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -113,8 +130,19 @@
         return node;
     }
 
-    function scrollToEnd() {
-        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' });
+    // Show a new item just above the sticky message box, without scrolling down to the ad below it.
+    // An item taller than the space between the header and the message box is shown from its top.
+    function reveal(node) {
+        if (!node || !node.isConnected) return;
+        const top = topbar.getBoundingClientRect().bottom + 8;
+        const bottom = window.innerHeight - composerArea.getBoundingClientRect().height - 12;
+        const rect = node.getBoundingClientRect();
+        let delta = 0;
+        if (rect.bottom > bottom) delta = rect.bottom - bottom;
+        if (rect.top - delta < top) delta = rect.top - top;
+        if (Math.abs(delta) > 1) {
+            window.scrollTo({ top: window.scrollY + delta, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
     }
 
     // ---------------------------------------------------------------- conversation memory
@@ -129,26 +157,6 @@
         if (index !== -1) state.history.splice(index, 1);
     }
 
-    function rememberComment(text) {
-        state.recentComments.push(text);
-        while (state.recentComments.length > CONFIG.recentComments) state.recentComments.shift();
-    }
-
-    // pi5brain asks for a remark "avoiding these recent remarks"; the list must fit in one message.
-    function commentPrompt() {
-        let extra = '';
-        for (const comment of state.recentComments.slice().reverse()) {
-            const quoted = ' "' + comment.replace(/\s+/g, ' ').slice(0, 60) + '"';
-            const next = (extra || ' Avoid these recent ones:') + quoted;
-            if ((COMMENT_PROMPT + next).length > CONFIG.maxChars) break;
-            extra = next;
-        }
-        return COMMENT_PROMPT + extra;
-    }
-
-    function findPersonal(text) {
-        return PERSONAL.find((item) => item.re.test(text)) || null;
-    }
 
     // ---------------------------------------------------------------- rendering
 
@@ -158,14 +166,14 @@
             h('span', { class: 'msg-name' }, mine ? NAME_ME : NAME_AI),
             h('div', { class: 'bubble' }, text));
         list.append(node);
-        if (scroll) scrollToEnd();
+        if (scroll) reveal(node);
         return node;
     }
 
     function addNote(text, kind) {
         const node = h('p', { class: 'note note-' + kind }, text);
         list.append(node);
-        scrollToEnd();
+        reveal(node);
         return node;
     }
 
@@ -176,7 +184,7 @@
                 h('span', { class: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
                 h('span', null, TEXT.thinking)));
         list.append(node);
-        scrollToEnd();
+        reveal(node);
         return node;
     }
 
@@ -202,8 +210,7 @@
             h('p', null, '이 챗봇은 AI라서 직접 도와줄 수 없어요.',
                 h('span', { class: 'en', lang: 'en' }, 'This chatbot is an AI and can\'t get help for you.')));
         list.append(card);
-        // Bring the top of the card (the phone numbers) into view, even when it is taller than the screen.
-        card.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+        reveal(card); // a card taller than the screen is shown from its top, where the phone numbers are
         return card;
     }
 
@@ -250,16 +257,17 @@
         input.style.height = (input.scrollHeight + 4) + 'px';
     }
 
+    // After the daily limit the message box stays usable: the Worker still answers crisis words
+    // (they use no quota) with the help card, and anything else with the limit note again.
     function canSend() {
-        return !state.busy && !state.limitReached && Date.now() >= state.pausedUntil;
+        return !state.busy && Date.now() >= state.pausedUntil;
     }
 
     function refreshControls() {
         const ready = canSend();
         sendBtn.disabled = !ready || input.value.trim().length === 0;
-        commentBtn.disabled = !ready;
+        commentBtn.disabled = !ready || state.limitReached;
         newChatBtn.disabled = state.busy;
-        input.disabled = state.limitReached;
         for (const button of list.querySelectorAll('.retry-btn')) button.disabled = !ready;
         list.setAttribute('aria-busy', state.busy ? 'true' : 'false');
     }
@@ -310,7 +318,6 @@
     function reachLimit(message) {
         state.limitReached = true;
         addNote(typeof message === 'string' && message.trim() ? message.trim() : TEXT.limit, 'limit');
-        input.placeholder = '오늘은 여기까지! · That\'s all for today';
     }
 
     function handle(result, turn, entry, node) {
@@ -324,7 +331,6 @@
                 const reply = typeof data.reply === 'string' ? plain(data.reply) : '';
                 if (reply) {
                     remember({ role: 'assistant', content: reply });
-                    if (entry.comment) rememberComment(reply);
                     addMessage('ai', reply);
                     return;
                 }
@@ -394,18 +400,14 @@
             setHint(TEXT.tooLong);
             return;
         }
-        const found = findPersonal(text);
-        if (found) {
-            setHint(`개인정보(${found.ko})가 있는 것 같아요. 지우고 다시 보내 주세요. · ` +
-                `It looks like your message has ${found.en}. Please remove it and send again.`);
-            input.focus();
-            return;
-        }
+        const safe = redact(text);
         input.value = '';
-        setHint('');
+        setHint(safe.found.length
+            ? TEXT.redacted(safe.found.map((f) => f.ko).join(', '), safe.found.map((f) => f.en).join(', '))
+            : '');
         updateCount();
         autoGrow();
-        send({ content: text, display: text, comment: false });
+        send({ content: safe.text, display: safe.text, comment: false });
     }
 
     function greet() {
@@ -416,7 +418,6 @@
     function clearChat() {
         list.replaceChildren();
         state.history = [];
-        state.recentComments = [];
         input.value = '';
         setHint('');
         updateCount();
@@ -437,6 +438,8 @@
         counter = $('char-count');
         hint = $('composer-hint');
         status = $('status');
+        topbar = document.querySelector('.topbar');
+        composerArea = document.querySelector('.composer-area');
 
         input.maxLength = CONFIG.maxChars;
 
@@ -456,12 +459,13 @@
             updateCount();
             autoGrow();
             if (input.value.length >= CONFIG.maxChars) setHint(TEXT.tooLong);
-            else if (hint.textContent === TEXT.tooLong) setHint('');
+            else if (hint.textContent) setHint('');
             refreshControls();
         });
 
         commentBtn.addEventListener('click', () => {
-            send({ content: commentPrompt(), display: COMMENT_LABEL, comment: true });
+            if (state.limitReached) return;
+            send({ content: COMMENT_PROMPT, display: COMMENT_LABEL, comment: true });
         });
 
         newChatBtn.addEventListener('click', () => {
