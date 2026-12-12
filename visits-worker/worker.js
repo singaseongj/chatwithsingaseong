@@ -1,8 +1,9 @@
 /**
  * singaseong-visits: a tiny visit counter for singaseong.uk pages (Cloudflare Worker + D1).
  *
- *   POST /hit?page=chat    counts one visit, returns { type: "count", page, today, total }
- *   GET  /count?page=chat  returns the same numbers without counting (for checks)
+ *   POST /chatwithsingaseong/api/visits/hit?page=chat    counts one visit, returns { type: "count", page, today, total }
+ *   GET  /chatwithsingaseong/api/visits/count?page=chat  returns the same numbers without counting (for checks)
+ * It is served on singaseong.uk by a Workers route, so the page calls it on its own site.
  *
  * Only numbers are stored, per page and per Seoul date: no IP address, cookie, user agent or anything
  * else about the visitor. "today" resets at midnight in Korea.
@@ -31,8 +32,9 @@ export default {
 
     const url = new URL(request.url);
     const page = url.searchParams.get("page") || "";
-    const hit = url.pathname === "/hit" && request.method === "POST";
-    const read = url.pathname === "/count" && request.method === "GET";
+    const path = url.pathname.replace(/^\/chatwithsingaseong\/api\/visits(?=\/)/, "");
+    const hit = path === "/hit" && request.method === "POST";
+    const read = path === "/count" && request.method === "GET";
     if (!hit && !read) return json({ type: "error", message: "Not found" }, 404, cors);
     if (!PAGES.has(page)) return json({ type: "error", message: "Unknown page" }, 400, cors);
     // Visits are counted only for pages on singaseong.uk (browsers always send Origin with a POST).

@@ -2,7 +2,7 @@
 
 A text chat page where students talk with an AI version of the teacher. It is served at
 **https://singaseong.uk/chatwithsingaseong/** (GitHub Pages for this repository, under the
-singaseong.uk custom domain of `singaseongj.github.io`).
+singaseong.uk site).
 
 | File | What it does |
 | --- | --- |
@@ -17,11 +17,11 @@ singaseong.uk custom domain of `singaseongj.github.io`).
 ## How it works
 
 The browser sends `POST {"messages":[{"role":"user"|"assistant","content":"..."}]}` to the Cloudflare
-Worker at `https://singaseong-chat.seongj1589.workers.dev/chat`. The Worker holds the OpenAI key and the
+Worker at `https://singaseong.uk/chatwithsingaseong/api/chat` (a Workers route on the site). The Worker holds the OpenAI key and the
 system prompt, checks every message and reply, and enforces the daily limit for each IP address. No API key is ever in this
 repository or in the page.
 
-The conversation logic is a text-only port of [pi5brain](https://github.com/singaseongj/pi5brain)
+The conversation logic is a text-only port of pi5brain, the teacher's Raspberry Pi desk companion
 (`companion/core.py`). pi5brain's camera, Raspberry Pi and Google Sheets parts are left out.
 
 | pi5brain | Here |
@@ -71,7 +71,7 @@ above the message box, so the ad stays out of view while a student is chatting.
 ## Visitor count
 
 Just above the ad, the page shows today's and the total number of visits. Each page load sends one
-`POST https://singaseong-visits.seongj1589.workers.dev/hit?page=chat` with no body and no cookies.
+`POST /chatwithsingaseong/api/visits/hit?page=chat` (a Workers route on the site) with no body and no cookies.
 
 The `singaseong-visits` Worker stores only numbers in the D1 database `singaseong-visits`: one row per
 page and Seoul date, plus a `total` row. Nothing about the visitor (IP address, cookie or user agent) is stored.
@@ -79,7 +79,7 @@ page and Seoul date, plus a `total` row. Nothing about the visitor (IP address, 
 and only the page name `chat`. Add names to `PAGES` in `visits-worker/worker.js` to count other pages.
 It uses D1 rather than KV because the free plan's 1,000 KV writes a day are shared with the chat Worker's rate limit.
 
-- Read the numbers without counting: `curl "https://singaseong-visits.seongj1589.workers.dev/count?page=chat"`
+- Read the numbers without counting: `curl "https://singaseong.uk/chatwithsingaseong/api/visits/count?page=chat"`
 - Redeploy after editing `visits-worker/worker.js`: paste it into the Worker in the Cloudflare dashboard
   (binding `DB` → D1 `singaseong-visits`), or use `wrangler deploy` with a `d1_databases` binding named `DB`.
 - If the counter is down, the line simply stays hidden. The chat keeps working.
