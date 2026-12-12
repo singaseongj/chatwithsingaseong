@@ -40,8 +40,12 @@
                     <span class="en" lang="en">The teacher doesn't read these chats, and this site doesn't save them. Refreshing or leaving this page erases them.</span>
                 </li>
                 <li>
-                    <strong>이름, 전화번호, 학교·반, 주소, SNS 같은 개인정보는 쓰지 마세요.</strong> 전화번호와 이메일은 보내기 전에 가려져요.
-                    <span class="en" lang="en">Please don't share your name or any personal details. Phone numbers and emails are hidden before sending.</span>
+                    <strong>이름, 전화번호, 학교·반, 주소, SNS 같은 개인정보는 쓰지 마세요.</strong> 전화번호와 이메일은 보내기 전에 가려져요. 건강·마음 상태 같은 민감한 이야기는 AI 대신 믿을 수 있는 어른이나 109·1388에 해 주세요.
+                    <span class="en" lang="en">Please don't share your name or any personal details. Phone numbers and emails are hidden before sending. For health or mental-health worries, please talk to a trusted adult or call 109 or 1388 instead.</span>
+                </li>
+                <li>
+                    <strong>만 14세 이상 이용할 수 있어요.</strong> 만 19세 미만은 보호자의 동의를 받고 이용해 주세요.
+                    <span class="en" lang="en">For ages 14 and up. If you're under 19, please get a parent's or guardian's permission first.</span>
                 </li>
                 <li>
                     AI는 틀릴 수 있고, 숙제나 수행평가 답을 대신 써 주지 않아요.
@@ -54,6 +58,7 @@
                 <p>페이지 맨 아래에는 Google 광고가 나와요. 개인 맞춤이 아닌 광고만 요청하지만, Google이 광고를 위해 쿠키를 쓸 수 있어요. 대화 내용은 광고 쪽으로 보내지 않아요.</p>
                 <p class="en" lang="en">Your messages go to an AI service (OpenAI) only to write a reply, with a safety check before and after. OpenAI may keep messages for a limited time (usually up to 30 days) for safety checks. Only the last few messages are sent, so the AI can follow the conversation. This page keeps nothing on your device. Visits are counted as numbers only (today and total); nothing about who visited is saved.</p>
                 <p class="en" lang="en">A Google ad is shown at the very bottom of the page. Only non-personalized ads are requested, but Google may use cookies for ads. Your chat is never sent to the ad service.</p>
+                <p><a href="privacy.html"><strong>개인정보 처리방침</strong> <span lang="en">Privacy Policy</span></a></p>
             </details>
         </section>
 
@@ -61,7 +66,7 @@
         <noscript><p class="noscript">이 페이지는 JavaScript가 필요해요. · This page needs JavaScript.</p></noscript>
     </main>
 
-    <footer class="composer-area">
+    <section class="composer-area" aria-label="메시지 보내기 · Send a message">
         <div class="composer-inner">
             <form id="composer" class="composer" novalidate>
                 <label for="message-input" class="sr-only">메시지 · Message</label>
@@ -85,7 +90,7 @@
                 <a href="tel:112">112</a> 긴급
             </p>
         </div>
-    </footer>
+    </section>
 
     <!-- Visitor count (today and total), counted by the singaseong-visits Worker. Hidden until it loads. -->
     <p id="visit-count" class="visit-count" hidden></p>
@@ -97,10 +102,17 @@
         <p class="ad-label">광고 · Advertisement</p>
         <ins class="adsbygoogle ad-banner"
              data-ad-client="ca-pub-3360521146359419"
-             data-ad-slot="9379245032"></ins>
+             data-ad-slot="9379245032"
+             data-tag-for-age-treatment="2"></ins>
     </aside>
+    <!-- data-tag-for-age-treatment="2": Google's teen ad treatment (no personalization, sensitive categories restricted). -->
     <!-- ads.js runs first, so the non-personalized setting is in place before Google's script reads the queue. -->
     <script src="ads.js" nonce="oFAYFvujqpaExOg3rKyVkxjc"></script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous" nonce="oFAYFvujqpaExOg3rKyVkxjc"></script>
+
+    <footer class="legal">
+        <a class="legal-privacy" href="privacy.html"><strong>개인정보 처리방침</strong> <span lang="en">Privacy Policy</span></a>
+        <span class="legal-contact">문의 · Contact <a href="mailto:admin@singaseong.uk">admin@singaseong.uk</a></span>
+    </footer>
 </body>
 </html>
