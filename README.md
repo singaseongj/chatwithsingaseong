@@ -1,1 +1,57 @@
-# chatwithsingaseong
+# Chat with singaseong
+
+A text chat page where students talk with an AI version of the teacher. It is served at
+**https://singaseong.uk/chatwithsingaseong/** (GitHub Pages for this repository, under the
+singaseong.uk custom domain of `singaseongj.github.io`).
+
+| File | What it does |
+| --- | --- |
+| `index.html` | Page markup: header, notice, message list, message box, send button. Its Content-Security-Policy lets only this site's files run and lets the page talk only to the chat Worker. |
+| `chat.css` | Styles that match the home page (purple gradient, rounded cards). Mobile first, and no web fonts. |
+| `chat.js` | Sends the last 8 messages to the Worker, then shows the reply, the crisis help card or a notice. |
+
+## How it works
+
+The browser sends `POST {"messages":[{"role":"user"|"assistant","content":"..."}]}` to the Cloudflare
+Worker at `https://singaseong-chat.seongj1589.workers.dev/chat`. The Worker holds the OpenAI key and the
+system prompt, checks every message and reply, and enforces the daily limit for each IP address. No API key is ever in this
+repository or in the page.
+
+The conversation logic is a text-only port of [pi5brain](https://github.com/singaseongj/pi5brain)
+(`companion/core.py`). pi5brain's camera, Raspberry Pi and Google Sheets parts are left out.
+
+| pi5brain | Here |
+| --- | --- |
+| `SYSTEM` prompt and persona, built next to the API key | The Worker's system prompt. The page opens with the persona's greeting as the first assistant turn. |
+| `history = deque(maxlen=...)` | Turns are kept in this tab's memory only. The last 8 are sent with each message. |
+| `plain()` | Replies are shown as plain text, without Markdown bold, headings or link targets. |
+| `asyncio.Lock`, failure cooldown | One request at a time. Send is disabled while waiting, and there is a 3-second pause after a failed request. |
+| `action('comment')`, recent remarks | The **쌤 한마디 · A quick word** button asks for one short joke, word fact or encouraging thought, and lists recent ones to avoid. |
+| `redact()` | A message that looks like it holds a phone number, email address or ID number is held back, and the student is asked to remove it. |
+
+A message that was blocked, met the crisis check or failed is left out of the history sent later,
+because the Worker checks only the newest message.
+
+## Rules for students
+
+- The notice at the top says this is an AI version of the teacher, not the real teacher, and that chats aren't read or saved.
+- Nothing is stored: no localStorage, sessionStorage, IndexedDB or cookies, and no analytics or ads on this page.
+  The chat exists only in memory and is cleared on refresh, when the student leaves, or with **새 대화 · New chat**.
+- Each message is limited to 500 characters.
+- A `crisis` answer shows help numbers (109, 1388, 112) and tells the student to talk to a trusted teacher or parent, instead of an AI reply.
+
+## Testing on the live site
+
+1. Turn on GitHub Pages for this repository: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**.
+2. Open https://singaseong.uk/chatwithsingaseong/ (also linked from the home page).
+3. Check these:
+   - The notice is at the top. Sending `Hello!` gets a reply, and the line under the box shows how many messages are left today.
+   - The send button is disabled while waiting.
+   - A message with a crisis word (for example `자해`) shows the help card and no AI reply. Crisis words don't use the daily limit.
+   - A phone number such as `010-1234-5678` is held back before sending.
+   - In DevTools → Application, Local storage, Session storage, IndexedDB and Cookies are empty for this page.
+   - In DevTools → Network, the only requests go to `singaseong.uk` and the Worker.
+   - With DevTools → Network set to **Offline**, sending shows a kind message and a **다시 보내기 · Retry** button.
+
+The page only works at `https://singaseong.uk` or `https://www.singaseong.uk`, because the Worker allows only those origins.
+Opened anywhere else, it shows a note saying so.

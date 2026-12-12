@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <!-- Strict on purpose: only this site's own files run, and the page can talk only to the chat Worker.
+         This also blocks any ad, analytics or tracking script from loading here. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://singaseong-chat.seongj1589.workers.dev; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#7c3aed">
+    <title>Chat with singaseong · AI 쌤과 대화하기</title>
+    <meta name="description" content="선생님을 본뜬 AI 챗봇과 영어·공부 이야기를 나눠요. An AI version of the teacher for English and study questions. 대화는 저장되지 않아요.">
+    <link rel="icon" type="image/png" sizes="32x32" href="/src/favicon-32x32.png">
+    <link rel="stylesheet" href="chat.css">
+    <script src="chat.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="home-link" href="https://singaseong.uk/">← 홈 <span class="en">Home</span></a>
+            <div class="brand">
+                <h1>Chat with singaseong</h1>
+                <p class="brand-sub">AI 쌤과 대화하기 <span class="badge">AI · 진짜 선생님 아님 / Not the real teacher</span></p>
+            </div>
+            <button type="button" id="new-chat" class="ghost-btn">새 대화 <span class="en">New chat</span></button>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="notice" aria-labelledby="notice-title">
+            <h2 id="notice-title">꼭 읽어 주세요 <span class="en">Please read</span></h2>
+            <ul>
+                <li>
+                    <strong>이 챗봇은 선생님의 AI 버전이에요. 진짜 선생님이 아니에요.</strong>
+                    <span class="en" lang="en">This is an AI version of the teacher, not the real teacher.</span>
+                </li>
+                <li>
+                    <strong>대화는 선생님이 읽지 않고, 어디에도 저장되지 않아요.</strong> 새로고침하거나 페이지를 떠나면 사라져요.
+                    <span class="en" lang="en">Chats aren't read or saved. Refreshing or leaving this page erases them.</span>
+                </li>
+                <li>
+                    <strong>이름, 전화번호, 학교·반, 주소, SNS 같은 개인정보는 쓰지 마세요.</strong>
+                    <span class="en" lang="en">Please don't share your name or any personal details.</span>
+                </li>
+                <li>
+                    AI는 틀릴 수 있고, 숙제나 수행평가 답을 대신 써 주지 않아요.
+                    <span class="en" lang="en">AI can make mistakes, and it won't write graded work for you.</span>
+                </li>
+            </ul>
+            <details>
+                <summary>자세히 보기 <span class="en">More details</span></summary>
+                <p>메시지는 답장을 만들기 위해서만 AI 서비스(OpenAI)로 보내지고, 보내기 전과 후에 안전 검사를 거쳐요. 이 페이지는 쿠키, 광고, 방문 통계를 쓰지 않고 대화를 기기에도 남기지 않아요. 최근 메시지 몇 개만 함께 보내서 대화의 흐름을 이어 가요.</p>
+                <p class="en" lang="en">Your messages go to an AI service (OpenAI) only to write a reply, with a safety check before and after. This page uses no cookies, ads or visit tracking, and keeps nothing on your device. Only the last few messages are sent, so the AI can follow the conversation.</p>
+            </details>
+        </section>
+
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-label="대화 내용 · Conversation"></div>
+        <noscript><p class="noscript">이 페이지는 JavaScript가 필요해요. · This page needs JavaScript.</p></noscript>
+    </main>
+
+    <footer class="composer-area">
+        <div class="composer-inner">
+            <form id="composer" class="composer" novalidate>
+                <label for="message-input" class="sr-only">메시지 · Message</label>
+                <textarea id="message-input" rows="1" maxlength="500" autocomplete="off" enterkeyhint="send"
+                    aria-describedby="char-count composer-hint"
+                    placeholder="메시지 입력 · Type here"></textarea>
+                <button type="submit" id="send-btn" class="send-btn">
+                    <span class="send-label">보내기</span><span class="en">Send</span>
+                </button>
+            </form>
+            <div class="composer-meta">
+                <button type="button" id="comment-btn" class="chip-btn">💬 쌤 한마디 <span class="en">A quick word</span></button>
+                <span id="char-count" class="char-count">0 / 500</span>
+            </div>
+            <p id="composer-hint" class="hint" aria-live="polite"></p>
+            <p id="status" class="status" role="status" aria-live="polite"></p>
+            <p class="help-line">
+                힘들 땐 <span class="en">Need help?</span>
+                <a href="tel:109">109</a> 자살예방 ·
+                <a href="tel:1388">1388</a> 청소년상담 ·
+                <a href="tel:112">112</a> 긴급
+            </p>
+        </div>
+    </footer>
+</body>
+</html>
