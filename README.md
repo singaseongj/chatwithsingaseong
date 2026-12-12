@@ -35,6 +35,11 @@ The conversation logic is a text-only port of [pi5brain](https://github.com/sing
 A message that was blocked, met the crisis check or failed is left out of the history sent later,
 because the Worker checks only the newest message.
 
+The AI introduces itself as **신가성** (AI singaseong). The Worker's system prompt doesn't contain the
+teacher's real name. Its rule 10 says the AI never says, guesses or confirms the teacher's real name, any real
+school name, city, classes or contact details, even when a student types them first. It may share the hobbies
+and interests listed in `MY_HOBBIES_AND_INTERESTS` in the Worker.
+
 ## Rules for students
 
 - The notice at the top says this is an AI version of the teacher, not the real teacher, and that chats aren't read or saved.
