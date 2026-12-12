@@ -10,6 +10,7 @@ singaseong.uk custom domain of `singaseongj.github.io`).
 | `chat.css` | Styles that match the home page (purple gradient, rounded cards). Mobile first, and no web fonts. |
 | `chat.js` | Sends the last 8 messages to the Worker, then shows the reply, the crisis help card or a notice. |
 | `ads.js` | Asks AdSense for non-personalized ads only, then fills the banner. |
+| `privacy.html` | 개인정보 처리방침 (Privacy Policy), linked from the bottom of the chat page and from the notice. It runs no scripts. |
 | `visits.js` | Counts the visit and shows "오늘 방문 N · 전체 N" just above the ad. |
 | `visits-worker/` | Source of the `singaseong-visits` Cloudflare Worker (`worker.js`) and its D1 table (`schema.sql`). |
 
@@ -81,6 +82,16 @@ It uses D1 rather than KV because the free plan's 1,000 KV writes a day are shar
   (binding `DB` → D1 `singaseong-visits`), or use `wrangler deploy` with a `d1_databases` binding named `DB`.
 - If the counter is down, the line simply stays hidden. The chat keeps working.
 
+## Privacy policy
+
+`privacy.html` is the chat's 개인정보 처리방침, written against the Personal Information Protection Act
+(Art. 30 items, Art. 26 entrustment, Art. 28-8 overseas transfer), the AI Framework Act (Art. 31 notice)
+and AdSense's required privacy disclosures. It covers OpenAI, Cloudflare and GitHub as overseas processors,
+Google AdSense as a third party, the age rule (14+, under 19 with a guardian's consent, per OpenAI's terms),
+sensitive information, rights, safety measures and the privacy officer (운영자 신가성, admin@singaseong.uk).
+Update its 시행일 and keep the old version's date whenever the data flows change: for example a new provider,
+a stored field, or the ad being removed.
+
 ## Testing on the live site
 
 1. Turn on GitHub Pages for this repository: **Settings → Pages → Build and deployment → Deploy from a branch → `main` / `(root)`**.
@@ -93,7 +104,8 @@ It uses D1 rather than KV because the free plan's 1,000 KV writes a day are shar
    - In a new private (incognito) window, open the chat page directly, without visiting other singaseong.uk pages,
      and chat for a while. DevTools → Application → Local storage, Session storage and IndexedDB stay empty.
      Other pages on singaseong.uk share storage with this one, and any cookies come from Google's ad.
-   - Scrolling to the very bottom shows the visitor count, then the **광고 · Advertisement** banner below it.
+   - Scrolling to the very bottom shows the visitor count, the **광고 · Advertisement** banner, and last the
+     **개인정보 처리방침 Privacy Policy** link, which opens `privacy.html`.
      Reloading the page adds 1 to both numbers.
    - In DevTools → Network, chat requests go only to the Worker. Google's ad requests never include chat text.
    - With DevTools → Network set to **Offline**, sending shows a kind message and a **다시 보내기 · Retry** button.
